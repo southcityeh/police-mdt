@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام الشرطة — RESPECT</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #c8a84b;
+  --gold-light: #f0d070;
+  --gold-dim: rgba(200,168,75,0.15);
+  --navy: #060e1c;
+  --navy-2: #0b1828;
+  --navy-3: #101f35;
+  --navy-4: #162540;
+  --blue: #1a3a72;
+  --blue-glow: #2255cc;
+  --white: #eef3ff;
+  --muted: #6a7fa8;
+  --danger: #c0392b;
+  --success: #1e8449;
+  --rank-c: #c8a84b;
+  --rank-d: #7aacf8;
+  --rank-o: #6dc898;
+  --rank-s: #9aafc0;
+  --border: rgba(255,255,255,0.06);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;font-family:'Cairo',sans-serif;background:var(--navy);color:var(--white);overflow:hidden;}
+
+/* BG */
+.bg{position:fixed;inset:0;z-index:0;
+  background:radial-gradient(ellipse 70% 60% at 15% 10%,rgba(26,58,114,0.4) 0%,transparent 70%),
+  radial-gradient(ellipse 50% 40% at 85% 90%,rgba(200,168,75,0.06) 0%,transparent 60%),
+  linear-gradient(170deg,#030810 0%,#060e1c 60%,#080f20 100%);}
+.bg-grid{position:fixed;inset:0;z-index:0;
+  background-image:linear-gradient(rgba(200,168,75,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(200,168,75,0.03) 1px,transparent 1px);
+  background-size:48px 48px;animation:gridScroll 25s linear infinite;}
+@keyframes gridScroll{to{background-position:48px 48px;}}
+.scanline{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.04) 3px,rgba(0,0,0,0.04) 4px);}
+
+/* ============================
+   LOGIN
+   ============================ */
+#loginScreen{
+  position:fixed;inset:0;z-index:200;
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;
+}
+.login-wrap{
+  width:440px;max-width:100%;
+  background:rgba(6,14,28,0.96);
+  border:1px solid rgba(200,168,75,0.25);
+  border-radius:20px;
+  padding:44px 40px 36px;
+  backdrop-filter:blur(24px);
+  box-shadow:0 0 80px rgba(200,168,75,0.07),0 40px 100px rgba(0,0,0,0.8);
+  animation:slideUp .7s cubic-bezier(.16,1,.3,1) forwards;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(28px);}to{opacity:1;transform:translateY(0);}}
+
+.login-head{text-align:center;margin-bottom:32px;}
+.shield{font-size:60px;display:block;animation:shieldPulse 3s ease-in-out infinite;filter:drop-shadow(0 0 18px rgba(200,168,75,.55));}
+@keyframes shieldPulse{0%,100%{filter:drop-shadow(0 0 18px rgba(200,168,75,.55));}50%{filter:drop-shadow(0 0 32px rgba(200,168,75,.95));}}
+.login-head h1{font-family:'Orbitron',monospace;font-size:20px;letter-spacing:9px;color:var(--gold);margin-top:10px;}
+.login-head p{font-size:12px;color:var(--muted);letter-spacing:3px;margin-top:4px;}
+.divider{height:1px;background:linear-gradient(90deg,transparent,rgba(200,168,75,.35),transparent);margin:0 0 26px;}
+
+/* Name input */
+.name-section{margin-bottom:20px;}
+.field-lbl{font-size:11px;color:var(--muted);letter-spacing:3px;text-transform:uppercase;margin-bottom:8px;display:block;}
+.name-inp{
+  width:100%;background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.1);color:var(--white);
+  font-family:'Cairo',sans-serif;font-size:14px;padding:11px 16px;
+  border-radius:10px;outline:none;transition:border-color .2s;
+}
+.name-inp:focus{border-color:var(--gold);background:rgba(200,168,75,.05);}
+.name-inp::placeholder{color:var(--muted);}
+
+/* Rank cards */
+.rank-list{display:flex;flex-direction:column;gap:9px;margin-bottom:20px;}
+.rcard{
+  display:flex;align-items:center;gap:13px;padding:13px 16px;
+  border-radius:11px;border:1px solid rgba(255,255,255,.06);
+  background:rgba(255,255,255,.02);cursor:pointer;transition:all .22s;position:relative;overflow:hidden;
+}
+.rcard::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .22s;}
+.rcard.C::before{background:linear-gradient(135deg,rgba(200,168,75,.14),transparent);}
+.rcard.D::before{background:linear-gradient(135deg,rgba(122,172,248,.12),transparent);}
+.rcard.O::before{background:linear-gradient(135deg,rgba(109,200,152,.11),transparent);}
+.rcard.S::before{background:linear-gradient(135deg,rgba(154,175,192,.1),transparent);}
+.rcard:hover{transform:translateX(-3px);}
+.rcard.C:hover{border-color:var(--rank-c);box-shadow:0 0 18px rgba(200,168,75,.15);}
+.rcard.D:hover{border-color:var(--rank-d);box-shadow:0 0 18px rgba(122,172,248,.13);}
+.rcard.O:hover{border-color:var(--rank-o);box-shadow:0 0 18px rgba(109,200,152,.12);}
+.rcard.S:hover{border-color:var(--rank-s);box-shadow:0 0 18px rgba(154,175,192,.1);}
+.rcard:hover::before,.rcard.sel::before{opacity:1;}
+.rcard.sel{transform:translateX(-4px);}
+.rcard.C.sel{border-color:var(--rank-c);} .rcard.D.sel{border-color:var(--rank-d);}
+.rcard.O.sel{border-color:var(--rank-o);} .rcard.S.sel{border-color:var(--rank-s);}
+.rcard-icon{font-size:26px;position:relative;z-index:1;}
+.rcard-info{flex:1;position:relative;z-index:1;}
+.rcard-name{font-weight:700;font-size:14px;}
+.rcard-sub{font-size:11px;color:var(--muted);margin-top:1px;}
+.rbadge{font-size:10px;padding:3px 9px;border-radius:20px;font-weight:700;letter-spacing:1px;position:relative;z-index:1;}
+.rcard.C .rbadge{background:rgba(200,168,75,.18);color:var(--rank-c);border:1px solid var(--rank-c);}
+.rcard.D .rbadge{background:rgba(122,172,248,.15);color:var(--rank-d);border:1px solid var(--rank-d);}
+.rcard.O .rbadge{background:rgba(109,200,152,.15);color:var(--rank-o);border:1px solid var(--rank-o);}
+.rcard.S .rbadge{background:rgba(154,175,192,.13);color:var(--rank-s);border:1px solid var(--rank-s);}
+
+/* PIN */
+.pin-section{display:none;animation:slideUp .35s ease;}
+.pin-section.show{display:block;}
+.back-btn{display:flex;align-items:center;gap:7px;background:none;border:none;color:var(--muted);cursor:pointer;font-family:'Cairo',sans-serif;font-size:13px;margin-bottom:16px;padding:0;transition:color .2s;}
+.back-btn:hover{color:var(--gold);}
+.pin-dots{display:flex;gap:11px;justify-content:center;margin-bottom:18px;}
+.pdot{width:17px;height:17px;border-radius:50%;border:2px solid rgba(200,168,75,.35);background:transparent;transition:all .18s;}
+.pdot.on{background:var(--gold);border-color:var(--gold);box-shadow:0 0 10px rgba(200,168,75,.6);}
+.pdot.err{background:var(--danger);border-color:var(--danger);}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:13px;}
+.pkey{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);color:var(--white);font-family:'Cairo',sans-serif;font-size:18px;font-weight:700;padding:13px;border-radius:9px;cursor:pointer;transition:all .14s;}
+.pkey:hover{background:rgba(200,168,75,.12);border-color:rgba(200,168,75,.4);}
+.pkey:active{transform:scale(.95);}
+.pkey.del{color:var(--muted);}
+.pkey.zero{grid-column:2;}
+.pin-err{text-align:center;color:var(--danger);font-size:13px;height:18px;}
+
+/* Enter btn */
+.enter-btn{width:100%;background:linear-gradient(135deg,var(--gold),#8a6a1f);color:var(--navy);font-family:'Cairo',sans-serif;font-size:15px;font-weight:900;padding:13px;border-radius:11px;border:none;cursor:pointer;margin-top:10px;transition:all .2s;letter-spacing:1px;}
+.enter-btn:hover{box-shadow:0 6px 24px rgba(200,168,75,.4);transform:translateY(-1px);}
+
+/* ============================
+   DASHBOARD
+   ============================ */
+#app{display:none;height:100vh;flex-direction:column;position:relative;z-index:10;}
+#app.show{display:flex;}
+
+/* TOPNAV */
+.tnav{
+  height:58px;background:rgba(6,14,28,.97);
+  border-bottom:1px solid rgba(200,168,75,.14);
+  backdrop-filter:blur(20px);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px;flex-shrink:0;z-index:40;position:relative;
+}
+.tnav-logo{display:flex;align-items:center;gap:10px;font-family:'Orbitron',monospace;font-size:14px;letter-spacing:6px;color:var(--gold);}
+.tnav-logo span{font-size:22px;}
+.tnav-user{display:flex;align-items:center;gap:10px;}
+.user-chip{display:flex;align-items:center;gap:8px;padding:6px 14px;border-radius:30px;border:1px solid;font-size:13px;font-weight:700;}
+.online-indicator{width:8px;height:8px;border-radius:50%;background:#27ae60;box-shadow:0 0 8px #27ae60;animation:blink 2s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:.5;}}
+.tnav-btns{display:flex;gap:8px;}
+.tbtn{background:none;border:1px solid rgba(255,255,255,.08);color:var(--muted);padding:6px 14px;border-radius:8px;cursor:pointer;font-family:'Cairo',sans-serif;font-size:13px;transition:all .2s;}
+.tbtn:hover{border-color:var(--gold);color:var(--gold);}
+.tbtn.out{border-color:rgba(192,57,43,.4);color:var(--danger);}
+.tbtn.out:hover{background:rgba(192,57,43,.1);}
+
+/* BODY */
+.body-wrap{display:flex;flex:1;overflow:hidden;}
+
+/* SIDEBAR */
+.sidebar{
+  width:220px;flex-shrink:0;
+  background:rgba(9,17,32,.85);
+  border-left:1px solid rgba(200,168,75,.09);
+  overflow-y:auto;padding:14px 0 30px;
+}
+.sidebar::-webkit-scrollbar{width:3px;}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(200,168,75,.2);border-radius:3px;}
+.sec-title{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:rgba(106,127,168,.55);padding:12px 18px 5px;}
+.sitem{
+  display:flex;align-items:center;gap:9px;padding:9px 18px;
+  cursor:pointer;transition:all .18s;border-right:3px solid transparent;
+  font-size:13px;color:rgba(238,243,255,.6);
+}
+.sitem:hover{background:rgba(200,168,75,.05);color:var(--white);border-right-color:rgba(200,168,75,.25);}
+.sitem.active{background:rgba(200,168,75,.08);color:var(--gold);border-right-color:var(--gold);}
+.sitem.locked{opacity:.35;cursor:not-allowed;}
+.sicon{font-size:15px;width:20px;text-align:center;}
+/* Online users mini list */
+.online-list{padding:8px 14px;}
+.online-user{display:flex;align-items:center;gap:7px;padding:5px 4px;font-size:12px;color:rgba(238,243,255,.7);}
+.ou-dot{width:7px;height:7px;border-radius:50%;background:#27ae60;box-shadow:0 0 6px #27ae60;flex-shrink:0;}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;padding:26px 28px;background:rgba(6,14,28,.6);}
+.main::-webkit-scrollbar{width:4px;}
+.main::-webkit-scrollbar-thumb{background:rgba(200,168,75,.15);border-radius:4px;}
+
+/* PAGES */
+.pg{display:none;animation:fadeIn .35s ease;}
+.pg.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+
+/* PAGE HEADER */
+.ph{margin-bottom:22px;}
+.ph h2{font-size:24px;font-weight:900;color:var(--gold);}
+.ph p{color:var(--muted);font-size:13px;margin-top:3px;}
+
+/* CARDS */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:22px;}
+.scard{
+  background:rgba(11,24,40,.9);border:1px solid var(--border);
+  border-radius:13px;padding:20px;position:relative;overflow:hidden;
+  transition:transform .18s,border-color .18s;
+}
+.scard:hover{transform:translateY(-3px);border-color:rgba(200,168,75,.28);}
+.scard::after{content:'';position:absolute;top:-10px;right:-10px;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,rgba(200,168,75,.09),transparent 70%);}
+.sicon2{font-size:26px;margin-bottom:10px;}
+.sval{font-size:30px;font-weight:900;color:var(--gold);font-family:'Orbitron',monospace;}
+.slbl{font-size:11px;color:var(--muted);margin-top:3px;letter-spacing:1px;}
+
+/* TABLE */
+.tbl-wrap{background:rgba(11,24,40,.9);border:1px solid var(--border);border-radius:13px;overflow:hidden;margin-bottom:18px;}
+.tbl-head{padding:15px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.tbl-head h3{font-size:14px;font-weight:700;}
+.badge{background:rgba(200,168,75,.14);color:var(--gold);border:1px solid rgba(200,168,75,.28);padding:3px 11px;border-radius:20px;font-size:11px;}
+table{width:100%;border-collapse:collapse;}
+th{background:rgba(200,168,75,.06);padding:11px 16px;text-align:right;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:600;}
+td{padding:12px 16px;font-size:13px;border-top:1px solid rgba(255,255,255,.04);}
+tr:hover td{background:rgba(200,168,75,.025);}
+
+/* PILLS */
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;}
+.pill-c{background:rgba(200,168,75,.15);color:var(--rank-c);}
+.pill-d{background:rgba(122,172,248,.14);color:var(--rank-d);}
+.pill-o{background:rgba(109,200,152,.14);color:var(--rank-o);}
+.pill-s{background:rgba(154,175,192,.12);color:var(--rank-s);}
+
+/* BTNS */
+.btn{padding:9px 20px;border-radius:9px;border:none;cursor:pointer;font-family:'Cairo',sans-serif;font-size:13px;font-weight:700;transition:all .18s;}
+.btn-g{background:linear-gradient(135deg,var(--gold),#7a5a10);color:var(--navy);}
+.btn-g:hover{box-shadow:0 4px 18px rgba(200,168,75,.4);transform:translateY(-1px);}
+.btn-r{background:rgba(192,57,43,.18);color:var(--danger);border:1px solid rgba(192,57,43,.35);}
+.btn-r:hover{background:rgba(192,57,43,.28);}
+.btn-sm{padding:5px 11px;font-size:11px;}
+.btn-ghost{background:rgba(255,255,255,.04);color:var(--muted);border:1px solid rgba(255,255,255,.08);}
+.btn-ghost:hover{border-color:rgba(200,168,75,.35);color:var(--gold);}
+
+/* FORM */
+.fg{margin-bottom:16px;}
+.flbl{font-size:11px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-bottom:7px;display:block;}
+.finp{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);color:var(--white);font-family:'Cairo',sans-serif;font-size:13px;padding:10px 14px;border-radius:9px;outline:none;transition:border-color .18s;}
+.finp:focus{border-color:var(--gold);background:rgba(200,168,75,.04);}
+.fsel{width:100%;background:rgba(6,14,28,.95);border:1px solid rgba(255,255,255,.09);color:var(--white);font-family:'Cairo',sans-serif;font-size:13px;padding:10px 14px;border-radius:9px;outline:none;transition:border-color .18s;cursor:pointer;}
+.fsel:focus{border-color:var(--gold);}
+.fsel option{background:#060e1c;}
+.fgrid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+/* ALERTS */
+.alert{padding:12px 16px;border-radius:9px;margin-bottom:14px;font-size:13px;display:flex;align-items:center;gap:9px;}
+.a-warn{background:rgba(200,168,75,.09);border:1px solid rgba(200,168,75,.28);color:#f0d070;}
+.a-info{background:rgba(34,85,204,.09);border:1px solid rgba(34,85,204,.28);color:#8ab4f8;}
+.a-ok{background:rgba(30,132,73,.09);border:1px solid rgba(30,132,73,.28);color:#6dc898;}
+.a-red{background:rgba(192,57,43,.09);border:1px solid rgba(192,57,43,.28);color:#e74c3c;}
+
+/* WELCOME BANNER */
+.wbanner{
+  background:linear-gradient(135deg,rgba(200,168,75,.07),rgba(26,58,114,.18));
+  border:1px solid rgba(200,168,75,.18);border-radius:16px;padding:26px 28px;
+  margin-bottom:24px;position:relative;overflow:hidden;
+}
+.wbanner::before{content:'🛡️';position:absolute;left:-15px;top:-15px;font-size:110px;opacity:.04;}
+.wbanner h2{font-size:20px;font-weight:900;margin-bottom:5px;}
+.wbanner p{color:var(--muted);font-size:13px;}
+.wbanner .wtime{font-family:'Orbitron',monospace;font-size:11px;color:rgba(200,168,75,.6);margin-top:8px;letter-spacing:2px;}
+
+/* PROTOCOL TABLE */
+.proto-row{display:grid;grid-template-columns:90px 1fr 2fr 140px;align-items:center;gap:12px;padding:13px 18px;border-top:1px solid rgba(255,255,255,.04);font-size:13px;}
+.proto-row:hover{background:rgba(200,168,75,.025);}
+.proto-code{font-family:'Orbitron',monospace;font-size:12px;color:var(--gold);}
+.proto-head{display:grid;grid-template-columns:90px 1fr 2fr 140px;gap:12px;padding:11px 18px;background:rgba(200,168,75,.06);}
+.proto-hcell{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-weight:600;}
+
+/* REPORT CARD */
+.rpt-card{background:rgba(11,24,40,.9);border:1px solid var(--border);border-radius:13px;padding:20px;margin-bottom:12px;transition:all .18s;}
+.rpt-card:hover{border-color:rgba(200,168,75,.22);}
+.rpt-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.rpt-id{font-family:'Orbitron',monospace;font-size:11px;color:var(--gold);}
+.rpt-date{font-size:11px;color:var(--muted);}
+.rpt-title{font-size:15px;font-weight:700;margin-bottom:7px;}
+.rpt-desc{font-size:13px;color:var(--muted);line-height:1.7;}
+.rpt-foot{display:flex;gap:9px;margin-top:12px;align-items:center;}
+
+/* STATUS dot */
+.sdot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-left:5px;}
+.sdot-on{background:#27ae60;box-shadow:0 0 7px #27ae60;}
+.sdot-off{background:#5d6d7e;}
+
+/* LOCKED */
+.locked-pg{text-align:center;padding:60px 20px;color:var(--muted);}
+.locked-pg .lk{font-size:44px;margin-bottom:14px;opacity:.45;}
+.locked-pg h3{font-size:18px;margin-bottom:7px;}
+
+/* PROMO CARD */
+.pcard{background:rgba(11,24,40,.9);border:1px solid var(--border);border-radius:13px;padding:18px;margin-bottom:12px;display:flex;align-items:center;gap:16px;transition:all .18s;}
+.pcard:hover{border-color:rgba(200,168,75,.22);}
+.pcard-av{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.pcard-info{flex:1;}
+.pcard-name{font-weight:700;font-size:14px;}
+.pcard-rank{font-size:12px;color:var(--muted);margin-top:2px;}
+.pcard-pts{font-family:'Orbitron',monospace;font-size:20px;color:var(--gold);font-weight:900;}
+
+/* ATTENDANCE */
+.att-check-btn{
+  width:100%;padding:18px;border-radius:14px;
+  background:linear-gradient(135deg,rgba(30,132,73,.15),rgba(30,132,73,.05));
+  border:2px solid rgba(30,132,73,.4);color:#6dc898;
+  font-family:'Cairo',sans-serif;font-size:16px;font-weight:700;
+  cursor:pointer;transition:all .2s;margin-bottom:20px;letter-spacing:1px;
+}
+.att-check-btn:hover{background:linear-gradient(135deg,rgba(30,132,73,.25),rgba(30,132,73,.1));border-color:#6dc898;box-shadow:0 0 20px rgba(30,132,73,.2);}
+.att-check-btn:disabled{opacity:.4;cursor:not-allowed;}
+.att-tag{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.att-yes{background:rgba(30,132,73,.2);color:#6dc898;border:1px solid rgba(30,132,73,.4);}
+.att-no{background:rgba(192,57,43,.15);color:#e74c3c;border:1px solid rgba(192,57,43,.3);}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:rgba(11,24,40,.98);border:1px solid rgba(200,168,75,.4);color:var(--gold);padding:12px 22px;border-radius:30px;font-size:13px;font-weight:700;z-index:9999;backdrop-filter:blur(12px);box-shadow:0 8px 36px rgba(0,0,0,.5);animation:toastIn .35s ease,toastOut .35s ease 2.65s forwards;white-space:nowrap;}
+@keyframes toastIn{from{opacity:0;transform:translateX(-50%) translateY(16px);}to{opacity:1;transform:translateX(-50%) translateY(0);}}
+@keyframes toastOut{to{opacity:0;transform:translateX(-50%) translateY(16px);}}
+
+.lbar{position:fixed;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--blue-glow),var(--gold));background-size:200%;animation:lbarAnim .9s linear infinite;z-index:9999;}
+@keyframes lbarAnim{0%{background-position:0%;}100%{background-position:200%;}}
+
+.shake{animation:shakeFn .4s ease;}
+@keyframes shakeFn{0%,100%{transform:translateX(0);}20%{transform:translateX(-8px);}40%{transform:translateX(8px);}60%{transform:translateX(-5px);}80%{transform:translateX(5px);}}
+
+.sdiv{height:1px;background:linear-gradient(90deg,transparent,rgba(200,168,75,.28),transparent);margin:20px 0;}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+@media(max-width:900px){.two{grid-template-columns:1fr;}}
+
+/* Confirm modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:500;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);}
+.modal-box{background:rgba(10,20,38,.97);border:1px solid rgba(200,168,75,.3);border-radius:16px;padding:32px;width:360px;max-width:95vw;text-align:center;animation:slideUp .3s ease;}
+.modal-box h3{font-size:18px;font-weight:800;margin-bottom:10px;}
+.modal-box p{font-size:13px;color:var(--muted);margin-bottom:22px;line-height:1.7;}
+.modal-btns{display:flex;gap:10px;justify-content:center;}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="bg-grid"></div>
+<div class="scanline"></div>
+
+<!-- ======== LOGIN ======== -->
+<div id="loginScreen">
+  <div class="login-wrap" id="loginBox">
+    <div class="login-head">
+      <span class="shield">🛡️</span>
+      <h1>RESPECT</h1>
+      <p>نظام الشرطة الرسمي</p>
+    </div>
+    <div class="divider"></div>
+
+    <!-- Step 1 -->
+    <div id="s1">
+      <div class="name-section">
+        <label class="field-lbl">اسمك في السيرفر</label>
+        <input class="name-inp" id="nameInp" placeholder="مثال: فارس الشمري" autocomplete="off">
+      </div>
+      <label class="field-lbl">اختر رتبتك</label>
+      <div class="rank-list">
+        <div class="rcard C" onclick="pickRank('C')"><div class="rcard-icon">👑</div><div class="rcard-info"><div class="rcard-name">قائد الشرطة</div><div class="rcard-sub">صلاحيات كاملة</div></div><div class="rbadge">CHIEF</div></div>
+        <div class="rcard D" onclick="pickRank('D')"><div class="rcard-icon">⭐</div><div class="rcard-info"><div class="rcard-name">نائب قائد الشرطة</div><div class="rcard-sub">صلاحيات موسعة</div></div><div class="rbadge">DEPUTY</div></div>
+        <div class="rcard O" onclick="pickRank('O')"><div class="rcard-icon">🔰</div><div class="rcard-info"><div class="rcard-name">ضابط</div><div class="rcard-sub">صلاحيات متقدمة</div></div><div class="rbadge">OFFICER</div></div>
+        <div class="rcard S" onclick="pickRank('S')"><div class="rcard-icon">🪖</div><div class="rcard-info"><div class="rcard-name">جندي / مستجد</div><div class="rcard-sub">صلاحيات أساسية</div></div><div class="rbadge">SOLDIER</div></div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="pin-section" id="s2">
+      <button class="back-btn" onclick="backToStep1()">← رجوع</button>
+      <label class="field-lbl">الرمز السري لرتبتك</label>
+      <div class="pin-dots"><div class="pdot" id="d1"></div><div class="pdot" id="d2"></div><div class="pdot" id="d3"></div><div class="pdot" id="d4"></div></div>
+      <div class="pin-pad">
+        <button class="pkey" onclick="kp('1')">١</button><button class="pkey" onclick="kp('2')">٢</button><button class="pkey" onclick="kp('3')">٣</button>
+        <button class="pkey" onclick="kp('4')">٤</button><button class="pkey" onclick="kp('5')">٥</button><button class="pkey" onclick="kp('6')">٦</button>
+        <button class="pkey" onclick="kp('7')">٧</button><button class="pkey" onclick="kp('8')">٨</button><button class="pkey" onclick="kp('9')">٩</button>
+        <button class="pkey del" onclick="kdel()">⌫</button><button class="pkey zero" onclick="kp('0')">٠</button><div></div>
+      </div>
+      <div class="pin-err" id="perr"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======== APP ======== -->
+<div id="app">
+  <nav class="tnav">
+    <div class="tnav-logo"><span>🛡️</span>RESPECT</div>
+    <div class="tnav-user">
+      <div class="user-chip" id="uChip"></div>
+      <div class="online-indicator"></div>
+    </div>
+    <div class="tnav-btns">
+      <button class="tbtn" onclick="toast('تم التحديث ✓')">🔄</button>
+      <button class="tbtn out" onclick="doLogout()">خروج ↩</button>
+    </div>
+  </nav>
+
+  <div class="body-wrap">
+    <aside class="sidebar">
+      <div class="sec-title">الرئيسية</div>
+      <div class="sitem active" onclick="nav('home',this)"><span class="sicon">🏠</span>الرئيسية</div>
+
+      <div class="sec-title">الأنظمة</div>
+      <div class="sitem" onclick="nav('protocol',this)"><span class="sicon">📡</span>البروتوكول</div>
+      <div class="sitem" id="sn-security" onclick="nav('security',this)"><span class="sicon">🔐</span>السناب الأمني</div>
+
+      <div class="sec-title">الأفراد</div>
+      <div class="sitem" onclick="nav('attendance',this)"><span class="sicon">📅</span>سجل الحضور</div>
+      <div class="sitem" id="sn-members" onclick="nav('members',this)"><span class="sicon">👥</span>الأعضاء</div>
+      <div class="sitem" id="sn-promos" onclick="nav('promos',this)"><span class="sicon">🎖️</span>الترقيات</div>
+
+      <div class="sec-title">القضايا</div>
+      <div class="sitem" onclick="nav('reports',this)"><span class="sicon">📑</span>رفع قضية</div>
+      <div class="sitem" onclick="nav('requests',this)"><span class="sicon">📩</span>طلب رسمي</div>
+      <div class="sitem" onclick="nav('achievements',this)"><span class="sicon">🏆</span>إنجازات</div>
+      <div class="sitem" id="sn-meeting" onclick="nav('meeting',this)"><span class="sicon">🎙️</span>اجتماع</div>
+
+      <div class="sec-title">متصلون الآن</div>
+      <div class="online-list" id="onlineList"></div>
+    </aside>
+
+    <main class="main">
+
+      <!-- HOME -->
+      <div class="pg active" id="pg-home">
+        <div class="wbanner">
+          <h2 id="wTitle">مرحباً 👋</h2>
+          <p id="wSub"></p>
+          <div class="wtime" id="wTime"></div>
+        </div>
+        <div class="cgrid" id="statCards"></div>
+        <div class="two">
+          <div class="tbl-wrap">
+            <div class="tbl-head"><h3>🔔 آخر التنبيهات</h3></div>
+            <div style="padding:0 0 4px;">
+              <div style="display:flex;gap:12px;padding:14px 18px;border-top:1px solid rgba(255,255,255,.04);">
+                <span style="font-size:20px;">🚨</span>
+                <div><div style="font-size:13px;font-weight:700;">بلاغ جديد #2051</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">تم استقبال بلاغ في المنطقة الوسطى</div><div style="font-size:10px;color:rgba(106,127,168,.5);margin-top:4px;">منذ 3 دقائق</div></div>
+              </div>
+              <div style="display:flex;gap:12px;padding:14px 18px;border-top:1px solid rgba(255,255,255,.04);">
+                <span style="font-size:20px;">🎖️</span>
+                <div><div style="font-size:13px;font-weight:700;">ترقية مقترحة</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">تم اقتراح ترقية أحمد سالم إلى ضابط</div><div style="font-size:10px;color:rgba(106,127,168,.5);margin-top:4px;">منذ 40 دقيقة</div></div>
+              </div>
+              <div style="display:flex;gap:12px;padding:14px 18px;border-top:1px solid rgba(255,255,255,.04);">
+                <span style="font-size:20px;">📅</span>
+                <div><div style="font-size:13px;font-weight:700;">اجتماع أسبوعي</div><div style="font-size:12px;color:var(--muted);margin-top:2px;">اجتماع القيادة — الجمعة 9 مساءً</div><div style="font-size:10px;color:rgba(106,127,168,.5);margin-top:4px;">منذ ساعتين</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="tbl-wrap">
+            <div class="tbl-head"><h3>📊 إحصائيات الأسبوع</h3></div>
+            <div style="padding:10px 18px 14px;">
+              <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:13px;"><span style="color:var(--muted)">قضايا محلولة</span><span style="color:#6dc898;font-weight:700;">24</span></div>
+              <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:13px;"><span style="color:var(--muted)">دوريات منفذة</span><span style="color:var(--gold);font-weight:700;">67</span></div>
+              <div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:13px;"><span style="color:var(--muted)">مواطنين مساعدين</span><span style="color:#7aacf8;font-weight:700;">142</span></div>
+              <div style="display:flex;justify-content:space-between;padding:9px 0;font-size:13px;"><span style="color:var(--muted)">تقارير مقدمة</span><span style="color:var(--rank-s);font-weight:700;">31</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROTOCOL -->
+      <div class="pg" id="pg-protocol">
+        <div class="ph"><h2>📡 البروتوكول الرسمي</h2><p>جميع الأكواد الخاصة بعمليات الشرطة</p></div>
+        <div class="alert a-warn">⚠️ جميع الأكواد إلزامية — الجهل بها لا يُعفي من المساءلة</div>
+
+        <!-- Code 0-6 -->
+        <div class="tbl-wrap" style="margin-bottom:16px;">
+          <div class="tbl-head"><h3>📻 كودات البلاغ (Code)</h3><span class="badge">7 كود</span></div>
+          <div class="proto-head">
+            <div class="proto-hcell">الكود</div><div class="proto-hcell">الاختصار</div>
+            <div class="proto-hcell">المعنى</div><div class="proto-hcell">طريقة النطق</div>
+          </div>
+          <div class="proto-row"><div class="proto-code">Code 0</div><div>جميع الوحدات تتوجه</div><div style="color:var(--muted);font-size:12px;">Code-0 الى (الموقع) فقط مركز العمليات يستخدم هذا الكود</div><div><span class="pill pill-s">كود زيرو</span></div></div>
+          <div class="proto-row"><div class="proto-code">Code 1</div><div>سفتي بدون صوت (براقات)</div><div style="color:var(--muted);font-size:12px;">قائد الموكب: عموم المركبات Code-1</div><div><span class="pill pill-s">كود ون</span></div></div>
+          <div class="proto-row"><div class="proto-code">Code 2</div><div>سفتي</div><div style="color:var(--muted);font-size:12px;">قائد الموكب: عموم المركبات Code-2</div><div><span class="pill pill-s">كود تو</span></div></div>
+          <div class="proto-row"><div class="proto-code">Code 3</div><div>سفتي طوارئ (Alt+R)</div><div style="color:var(--muted);font-size:12px;">قائد الموكب: عموم المركبات Code-3</div><div><span class="pill pill-s">كود ثري</span></div></div>
+          <div class="proto-row"><div class="proto-code">Code 4</div><div>فشل التعامل مع آخر بلاغ</div><div style="color:var(--muted);font-size:12px;">(كودك العسكري) : آخر 5-10 Code-4</div><div><span class="pill pill-s">كود فور</span></div></div>
+          <div class="proto-row"><div class="proto-code">Code 5</div><div>طلب إذن الدخول للمركز</div><div style="color:var(--muted);font-size:12px;">من (كودك العسكري) الى مركز العمليات Code-5</div><div><span class="pill pill-s">كود فايف</span></div></div>
+          <div class="proto-row"><div class="proto-code">Code 6</div><div>تم التعامل مع آخر بلاغ</div><div style="color:var(--muted);font-size:12px;">(كودك العسكري) : آخر 5-10 Code-6</div><div><span class="pill pill-s">كود سكس</span></div></div>
+        </div>
+
+        <!-- 0-X codes -->
+        <div class="tbl-wrap" style="margin-bottom:16px;">
+          <div class="tbl-head"><h3>📟 أكواد الوضع (0-X)</h3><span class="badge">10 كود</span></div>
+          <div class="proto-head">
+            <div class="proto-hcell">الكود</div><div class="proto-hcell">الاختصار</div>
+            <div class="proto-hcell">مثال الاستخدام</div><div class="proto-hcell">طريقة النطق</div>
+          </div>
+          <div class="proto-row"><div class="proto-code">0-1</div><div>استراحة / تسجيل خروج مؤقت</div><div style="color:var(--muted);font-size:12px;">من (كودك) الى مركز العمليات 0-1 (مع ذكر المدة)</div><div><span class="pill pill-s">زيرو ون</span></div></div>
+          <div class="proto-row"><div class="proto-code">0-2</div><div>الإشارة واضحة</div><div style="color:var(--muted);font-size:12px;">مركز العمليات: 0-2</div><div><span class="pill pill-s">زيرو تو</span></div></div>
+          <div class="proto-row"><div class="proto-code">0-3</div><div>التأكد من الإشارة</div><div style="color:var(--muted);font-size:12px;">من (كودك) الى مركز العمليات 0-3</div><div><span class="pill pill-s">زيرو ثري</span></div></div>
+          <div class="proto-row"><div class="proto-code">0-4</div><div>إلغاء البلاغ</div><div style="color:var(--muted);font-size:12px;">من (كودك) الى مركز العمليات 0-4 آخر (كود البلاغ)</div><div><span class="pill pill-s">زيرو فور</span></div></div>
+          <div class="proto-row"><div class="proto-code">0-5</div><div>أحتاج وحدة دعم</div><div style="color:var(--muted);font-size:12px;">من (كودك) الى مركز العمليات 0-5 مع ذكر الموقع</div><div><span class="pill pill-s">زيرو فايف</span></div></div>
+          <div class="proto-row"><div class="proto-code">0-6</div><div>كرر البلاغ</div><div style="color:var(--muted);font-size:12px;">مركز العمليات: 0-6 آخر بلاغ</div><div><span class="pill pill-s">زيرو سكس</span></div></div>
+          <div class="proto-row"><div class="proto-code">0-7</div><div>تسجيل خروج</div><div style="color:var(--muted);font-size:12px;">(كودك العسكري) 0-7</div><div><span class="pill pill-s">زيرو سفن</span></div></div>
+          <div class="proto-row"><div class="proto-code">0-8</div><div>تسجيل دخول</div><div style="color:var(--muted);font-size:12px;">(كودك العسكري) 0-8</div><div><span class="pill pill-s">زيرو ايت</span></div></div>
+          <div class="proto-row"><div class="proto-code">0-9</div><div>توجه الى القسم</div><div style="color:var(--muted);font-size:12px;">مركز العمليات: من مركز العمليات الى (كودك) 0-9 حالاً</div><div><span class="pill pill-s">زيرو ناين</span></div></div>
+        </div>
+
+        <!-- 10-X codes -->
+        <div class="tbl-wrap">
+          <div class="tbl-head"><h3>🚔 أكواد العمليات (10-X)</h3><span class="badge">12 كود</span></div>
+          <div class="proto-head">
+            <div class="proto-hcell">الكود</div><div class="proto-hcell">الاختصار</div>
+            <div class="proto-hcell">مثال الاستخدام</div><div class="proto-hcell">طريقة النطق</div>
+          </div>
+          <div class="proto-row"><div class="proto-code">10-0</div><div>عندي حالة</div><div style="color:var(--muted);font-size:12px;">من (كودك) الى مركز العمليات 10-0 حالياً</div><div><span class="pill pill-s">تن زيرو</span></div></div>
+          <div class="proto-row"><div class="proto-code">10-1</div><div>مطاردة مركبة</div><div style="color:var(--muted);font-size:12px;">من (كودك) الى مركز العمليات 10-1 حالياً (مع ذكر مواصفات المركبة والموقع)</div><div><span class="pill pill-s">تن ون</span></div></div>
+          <div class="proto-row"><div class="proto-code">10-2</div><div>غير صحيح</div><div style="color:var(--muted);font-size:12px;">من (كودك) الى مركز العمليات اتوجه 5-10؟ مركز العمليات: 10-2</div><div><span class="pill pill-s">تن تو</span></div></div>
+          <div class="proto-row"><div class="proto-code">10-3</div><div>استيقاف مروري</div><div style="color:var(--muted);font-size:12px;">من (كودك) الى مركز العمليات 10-3 حالياً (مع ذكر مواصفات المركبة والموقع)</div><div><span class="pill pill-s">تن ثري</span></div></div>
+          <div class="proto-row"><div class="proto-code">10-4</div><div>صحيح / استلمت</div><div style="color:var(--muted);font-size:12px;">من (كودك) الى مركز العمليات اتوجه 5-10؟ مركز العمليات: 10-4</div><div><span class="pill pill-s">تن فور</span></div></div>
+          <div class="proto-row"><div class="proto-code">10-5</div><div>سرقة بقالة</div><div style="color:var(--muted);font-size:12px;">من (كودك) الى مركز العمليات تسمحلي اتوجه الى آخر 10-5؟</div><div><span class="pill pill-s">تن فايف</span></div></div>
+          <div class="proto-row"><div class="proto-code">10-6</div><div>سرقة مجوهرات</div><div style="color:var(--muted);font-size:12px;">من (كودك) الى مركز العمليات تسمحلي اتوجه الى آخر 10-6؟</div><div><span class="pill pill-s">تن سكس</span></div></div>
+          <div class="proto-row"><div class="proto-code">10-7</div><div>سرقة بنك بوليتو</div><div style="color:var(--muted);font-size:12px;">من (كودك) الى مركز العمليات تسمحلي اتوجه الى آخر 10-7؟</div><div><span class="pill pill-s">تن سفن</span></div></div>
+          <div class="proto-row"><div class="proto-code">10-8</div><div>هروب سجين</div><div style="color:var(--muted);font-size:12px;">من (كودك) الى مركز العمليات 10-8 حالياً</div><div><span class="pill pill-s">تن ايت</span></div></div>
+          <div class="proto-row"><div class="proto-code">10-9</div><div>سرقة سيارة</div><div style="color:var(--muted);font-size:12px;">من (كودك) الى مركز العمليات تسمحلي اتوجه الى 10-9؟</div><div><span class="pill pill-s">تن ناين</span></div></div>
+          <div class="proto-row"><div class="proto-code">10-10</div><div>سرقة بنك</div><div style="color:var(--muted);font-size:12px;">من (كودك) الى مركز العمليات تسمح لي اتوجه الى آخر 10-10؟</div><div><span class="pill pill-s">تن تن</span></div></div>
+          <div class="proto-row"><div class="proto-code">10-20</div><div>موقعك</div><div style="color:var(--muted);font-size:12px;">من (كودك العسكري) الى مركز العمليات 10-20</div><div><span class="pill pill-s">تن توني</span></div></div>
+        </div>
+      </div>
+
+      <!-- SECURITY -->
+      <div class="pg" id="pg-security">
+        <div class="ph"><h2>🔐 السناب الأمني</h2><p>المعلومات والتقارير الأمنية السرية</p></div>
+        <div id="secContent"></div>
+      </div>
+
+      <!-- ATTENDANCE -->
+      <div class="pg" id="pg-attendance">
+        <div class="ph"><h2>📅 سجل الحضور</h2><p>تسجيل حضور الأفراد اليومي</p></div>
+        <button class="att-check-btn" id="attBtn" onclick="markAttendance()">✅ تسجيل حضوري اليوم</button>
+        <div class="tbl-wrap">
+          <div class="tbl-head"><h3>حضور الأعضاء</h3><span class="badge" id="attBadge">تحميل...</span></div>
+          <table>
+            <thead><tr><th>الاسم</th><th>الرتبة</th><th>حالة اليوم</th><th>وقت الدخول</th></tr></thead>
+            <tbody id="attBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MEMBERS -->
+      <div class="pg" id="pg-members">
+        <div class="ph"><h2>👥 الأعضاء المتصلون</h2><p>قائمة الأفراد المسجلين في الجلسة الحالية</p></div>
+        <div id="membersContent"></div>
+      </div>
+
+      <!-- PROMOS -->
+      <div class="pg" id="pg-promos">
+        <div class="ph"><h2>🎖️ نظام الترقيات</h2><p>ترقية الأفراد حسب الأداء والحضور</p></div>
+        <div id="promosContent"></div>
+      </div>
+
+      <!-- REPORTS -->
+      <div class="pg" id="pg-reports">
+        <div class="ph"><h2>📑 رفع قضية</h2><p>تقديم بلاغ أو قضية رسمية</p></div>
+        <div class="tbl-wrap" style="padding:22px;">
+          <div class="fgrid2">
+            <div class="fg"><label class="flbl">اسم المبلغ</label><input class="finp" placeholder="اسمك في السيرفر" id="rptName"></div>
+            <div class="fg"><label class="flbl">نوع القضية</label>
+              <select class="fsel" id="rptType">
+                <option value="">اختر نوع القضية</option>
+                <option>سرقة بقالة (10-5)</option><option>سرقة مجوهرات (10-6)</option>
+                <option>سرقة بنك بوليتو (10-7)</option><option>سرقة بنك (10-10)</option>
+                <option>مطاردة مركبة (10-1)</option><option>هروب سجين (10-8)</option>
+                <option>سطو مسلح</option><option>جريمة منظمة</option><option>أخرى</option>
+              </select>
+            </div>
+          </div>
+          <div class="fg"><label class="flbl">وصف القضية</label><textarea class="finp" rows="4" placeholder="اشرح تفاصيل القضية..." id="rptDesc"></textarea></div>
+          <div class="fgrid2">
+            <div class="fg"><label class="flbl">موقع الحادث</label><input class="finp" placeholder="المنطقة / الشارع" id="rptLoc"></div>
+            <div class="fg"><label class="flbl">مستوى الخطورة</label>
+              <select class="fsel" id="rptSev"><option>عادي</option><option>متوسط</option><option>عالي</option><option>طارئ 🚨</option></select>
+            </div>
+          </div>
+          <button class="btn btn-g" onclick="submitReport()">📤 رفع القضية</button>
+        </div>
+        <div class="sdiv"></div>
+        <h3 style="font-size:14px;margin-bottom:12px;">القضايا المرفوعة</h3>
+        <div id="rptList"></div>
+      </div>
+
+      <!-- REQUESTS -->
+      <div class="pg" id="pg-requests">
+        <div class="ph"><h2>📩 طلب رسمي</h2><p>تقديم طلبات رسمية للقيادة</p></div>
+        <div class="tbl-wrap" style="padding:22px;">
+          <div class="fg"><label class="flbl">نوع الطلب</label>
+            <select class="fsel"><option>إجازة</option><option>تحويل قسم</option><option>معدات إضافية</option><option>مراجعة تقييم</option><option>طلب ترقية ذاتية</option></select>
+          </div>
+          <div class="fg"><label class="flbl">التفاصيل</label><textarea class="finp" rows="4" placeholder="اشرح طلبك بالتفصيل..."></textarea></div>
+          <button class="btn btn-g" onclick="toast('تم إرسال الطلب للقيادة 📨')">إرسال الطلب</button>
+        </div>
+      </div>
+
+      <!-- ACHIEVEMENTS -->
+      <div class="pg" id="pg-achievements">
+        <div class="ph"><h2>🏆 الإنجازات</h2><p>أوسمة وإنجازات أفراد الشرطة</p></div>
+        <div class="cgrid">
+          <div class="scard" style="text-align:center;padding:24px 16px;">
+            <div style="font-size:44px;margin-bottom:10px;">🥇</div>
+            <div style="font-weight:800;font-size:14px;">الموظف المثالي</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px;">حضور 100% لشهر كامل</div>
+          </div>
+          <div class="scard" style="text-align:center;padding:24px 16px;">
+            <div style="font-size:44px;margin-bottom:10px;">🛡️</div>
+            <div style="font-weight:800;font-size:14px;">درع الأمن</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px;">حل 10 قضايا بنجاح</div>
+          </div>
+          <div class="scard" style="text-align:center;padding:24px 16px;opacity:.35;">
+            <div style="font-size:44px;margin-bottom:10px;">⭐</div>
+            <div style="font-weight:800;font-size:14px;">نجم السيرفر</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px;">🔒 مقفل</div>
+          </div>
+          <div class="scard" style="text-align:center;padding:24px 16px;opacity:.35;">
+            <div style="font-size:44px;margin-bottom:10px;">👑</div>
+            <div style="font-weight:800;font-size:14px;">أسطورة الشرطة</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:4px;">🔒 مقفل</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEETING -->
+      <div class="pg" id="pg-meeting">
+        <div class="ph"><h2>🎙️ الاجتماعات</h2><p>جدولة وإدارة اجتماعات القيادة</p></div>
+        <div id="meetContent"></div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="modal" style="display:none;" class="modal-bg" onclick="closeModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <h3 id="mTitle"></h3>
+    <p id="mBody"></p>
+    <div class="modal-btns" id="mBtns"></div>
+  </div>
+</div>
+
+<script>
+/* ============================
+   DATA & STATE
+============================ */
+const RANKS = {
+  C:{name:'قائد الشرطة',icon:'👑',pin:'6434',color:'var(--rank-c)',level:4,cls:'pill-c'},
+  D:{name:'نائب قائد الشرطة',icon:'⭐',pin:'7434',color:'var(--rank-d)',level:3,cls:'pill-d'},
+  O:{name:'ضابط',icon:'🔰',pin:'2424',color:'var(--rank-o)',level:2,cls:'pill-o'},
+  S:{name:'جندي / مستجد',icon:'🪖',pin:'1000',color:'var(--rank-s)',level:1,cls:'pill-s'}
+};
+
+// Persistent storage via localStorage
+const DB = {
+  get(k){try{return JSON.parse(localStorage.getItem(k));}catch{return null;}},
+  set(k,v){localStorage.setItem(k,JSON.stringify(v));},
+  getOnline(){return this.get('rsp_online')||[];},
+  setOnline(a){this.set('rsp_online',a);},
+  getAtt(){return this.get('rsp_att')||{};},
+  setAtt(a){this.set('rsp_att',a);},
+  getReports(){return this.get('rsp_reports')||[];},
+  setReports(a){this.set('rsp_reports',a);},
+  getPromos(){return this.get('rsp_promos')||{};},
+  setPromos(a){this.set('rsp_promos',a);}
+};
+
+let selRank=null, pin='', curUser=null;
+
+/* ============================
+   LOGIN
+============================ */
+function pickRank(r){
+  if(!document.getElementById('nameInp').value.trim()){
+    document.getElementById('nameInp').focus();
+    document.getElementById('nameInp').style.borderColor='var(--danger)';
+    setTimeout(()=>document.getElementById('nameInp').style.borderColor='',2000);
+    toast('⚠️ أدخل اسمك أولاً');return;
+  }
+  selRank=r; pin='';
+  document.getElementById('s1').style.display='none';
+  document.getElementById('s2').classList.add('show');
+  updateDots();
+}
+function backToStep1(){
+  selRank=null;pin='';
+  document.getElementById('s2').classList.remove('show');
+  document.getElementById('s1').style.display='block';
+  updateDots();
+}
+function updateDots(err){
+  for(let i=1;i<=4;i++){
+    const d=document.getElementById('d'+i);
+    d.className='pdot';
+    if(err)d.classList.add('err');
+    else if(i<=pin.length)d.classList.add('on');
+  }
+}
+function kp(n){
+  if(pin.length>=4)return;
+  pin+=n; updateDots();
+  if(pin.length===4)setTimeout(checkPin,200);
+}
+function kdel(){pin=pin.slice(0,-1);updateDots();document.getElementById('perr').textContent='';}
+function checkPin(){
+  if(pin===RANKS[selRank].pin){
+    const name=document.getElementById('nameInp').value.trim();
+    curUser={rank:selRank,name};
+    // register in online
+    const online=DB.getOnline().filter(u=>u.name!==name);
+    online.push({name,rank:selRank,time:new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'})});
+    DB.setOnline(online);
+    launchDash();
+  }else{
+    updateDots(true);
+    document.getElementById('perr').textContent='❌ الرمز غير صحيح';
+    document.getElementById('loginBox').classList.add('shake');
+    setTimeout(()=>{document.getElementById('loginBox').classList.remove('shake');pin='';updateDots();document.getElementById('perr').textContent='';},1400);
+  }
+}
+function launchDash(){
+  const lb=document.createElement('div');lb.className='lbar';document.body.appendChild(lb);
+  setTimeout(()=>{lb.remove();document.getElementById('loginScreen').style.display='none';const app=document.getElementById('app');app.classList.add('show');setupDash();},900);
+}
+
+/* ============================
+   DASHBOARD
+============================ */
+function setupDash(){
+  const R=RANKS[curUser.rank],lvl=R.level;
+  // User chip
+  const chip=document.getElementById('uChip');
+  chip.style.borderColor=R.color;chip.style.color=R.color;
+  chip.innerHTML=`${R.icon} ${curUser.name}`;
+  // Welcome
+  document.getElementById('wTitle').textContent=`أهلاً ${curUser.name} ${R.icon}`;
+  document.getElementById('wSub').textContent=`أنت مسجّل دخول برتبة ${R.name}`;
+  // Time
+  const updateTime=()=>{
+    const n=new Date();
+    document.getElementById('wTime').textContent=n.toLocaleDateString('ar-SA',{weekday:'long',year:'numeric',month:'long',day:'numeric'})+' — '+n.toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  };updateTime();setInterval(updateTime,1000);
+  // Stats
+  const online=DB.getOnline();
+  const att=DB.getAtt();
+  const todayKey=new Date().toDateString();
+  const todayAtt=Object.values(att).filter(a=>a.lastDate===todayKey);
+  document.getElementById('statCards').innerHTML=`
+    <div class="scard"><div class="sicon2">🟢</div><div class="sval">${online.length}</div><div class="slbl">متصلون الآن</div></div>
+    <div class="scard"><div class="sicon2">📅</div><div class="sval">${todayAtt.length}</div><div class="slbl">سجلوا حضور اليوم</div></div>
+    <div class="scard"><div class="sicon2">📑</div><div class="sval">${DB.getReports().length}</div><div class="slbl">قضية مرفوعة</div></div>
+    <div class="scard"><div class="sicon2">🎖️</div><div class="sval">${Object.keys(DB.getPromos()).length}</div><div class="slbl">ترقية مُنجزة</div></div>
+  `;
+  // Online list in sidebar
+  renderOnline();
+  // Permissions
+  if(lvl<2){['sn-members','sn-security'].forEach(id=>{const el=document.getElementById(id);el.classList.add('locked');});}
+  if(lvl<3){['sn-promos','sn-meeting'].forEach(id=>{const el=document.getElementById(id);el.classList.add('locked');});}
+  // Setup pages
+  setupSecurity(lvl);
+  setupPromos(lvl);
+  setupMeeting(lvl);
+  setupAttendance();
+  setupMembers(lvl);
+  renderReports();
+  // Auto mark attendance prompt
+  const attData=DB.getAtt();
+  if(!attData[curUser.name]||attData[curUser.name].lastDate!==new Date().toDateString()){
+    setTimeout(()=>toast('💡 لا تنسى تسجّل حضورك اليوم!'),2000);
+  }
+}
+
+function renderOnline(){
+  const list=DB.getOnline();
+  document.getElementById('onlineList').innerHTML=list.map(u=>
+    `<div class="online-user"><div class="ou-dot"></div><span>${RANKS[u.rank].icon} ${u.name}</span></div>`
+  ).join('')||'<div style="padding:6px 4px;font-size:11px;color:rgba(106,127,168,.4);">لا أحد متصل</div>';
+}
+
+/* NAV */
+function nav(pg,el){
+  const locked=el.classList.contains('locked');
+  if(locked){toast('🔒 ليس لديك صلاحية للوصول');return;}
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sitem').forEach(s=>s.classList.remove('active'));
+  document.getElementById('pg-'+pg).classList.add('active');
+  el.classList.add('active');
+}
+
+/* ATTENDANCE */
+function setupAttendance(){
+  const att=DB.getAtt();
+  const todayKey=new Date().toDateString();
+  const myAtt=att[curUser.name];
+  const alreadyDone=myAtt&&myAtt.lastDate===todayKey;
+  const btn=document.getElementById('attBtn');
+  if(alreadyDone){btn.textContent='✅ تم تسجيل حضورك اليوم — '+myAtt.lastTime;btn.disabled=true;}
+  renderAttTable();
+}
+function markAttendance(){
+  const att=DB.getAtt();
+  const now=new Date();
+  const todayKey=now.toDateString();
+  const timeStr=now.toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'});
+  att[curUser.name]={rank:curUser.rank,lastDate:todayKey,lastTime:timeStr};
+  DB.setAtt(att);
+  const btn=document.getElementById('attBtn');
+  btn.textContent='✅ تم تسجيل حضورك — '+timeStr;btn.disabled=true;
+  renderAttTable();
+  toast('✅ تم تسجيل حضورك بنجاح!');
+  // update stat
+  const todayAtt=Object.values(DB.getAtt()).filter(a=>a.lastDate===new Date().toDateString());
+  document.getElementById('statCards').querySelector('.sval:nth-child(1)');
+  setupDashStats();
+}
+function setupDashStats(){
+  const online=DB.getOnline();
+  const att=DB.getAtt();const todayKey=new Date().toDateString();
+  const todayAtt=Object.values(att).filter(a=>a.lastDate===todayKey);
+  document.getElementById('statCards').innerHTML=`
+    <div class="scard"><div class="sicon2">🟢</div><div class="sval">${online.length}</div><div class="slbl">متصلون الآن</div></div>
+    <div class="scard"><div class="sicon2">📅</div><div class="sval">${todayAtt.length}</div><div class="slbl">سجلوا حضور اليوم</div></div>
+    <div class="scard"><div class="sicon2">📑</div><div class="sval">${DB.getReports().length}</div><div class="slbl">قضية مرفوعة</div></div>
+    <div class="scard"><div class="sicon2">🎖️</div><div class="sval">${Object.keys(DB.getPromos()).length}</div><div class="slbl">ترقية مُنجزة</div></div>
+  `;
+}
+function renderAttTable(){
+  const att=DB.getAtt();
+  const todayKey=new Date().toDateString();
+  const rows=Object.entries(att).map(([name,d])=>{
+    const R=RANKS[d.rank];
+    const today=d.lastDate===todayKey;
+    return `<tr><td>${name}</td><td><span class="pill ${R.cls}">${R.icon} ${R.name}</span></td>
+    <td>${today?'<span class="att-tag att-yes">✅ حاضر</span>':'<span class="att-tag att-no">❌ لم يسجّل</span>'}</td>
+    <td style="font-family:monospace;color:var(--muted);font-size:12px;">${today?d.lastTime:'—'}</td></tr>`;
+  }).join('');
+  document.getElementById('attBody').innerHTML=rows||`<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px;">لا يوجد سجل حضور بعد</td></tr>`;
+  document.getElementById('attBadge').textContent=Object.keys(att).length+' عضو';
+}
+
+/* MEMBERS */
+function setupMembers(lvl){
+  const mc=document.getElementById('membersContent');
+  if(lvl<2){mc.innerHTML=`<div class="locked-pg"><div class="lk">🔒</div><h3>وصول محظور</h3><p>هذا القسم للضباط وما فوق فقط</p></div>`;return;}
+  renderMembers();
+}
+function renderMembers(){
+  const online=DB.getOnline();
+  const lvl=RANKS[curUser.rank].level;
+  const rows=online.map(u=>{
+    const R=RANKS[u.rank];
+    return `<tr><td>${R.icon} ${u.name}</td><td><span class="pill ${R.cls}">${R.name}</span></td>
+    <td><span class="sdot sdot-on"></span>متصل الآن</td><td style="font-size:11px;color:var(--muted);">${u.time}</td>
+    ${lvl>=3?`<td><button class="btn btn-ghost btn-sm" onclick="toast('تم فتح ملف ${u.name}')">ملف</button></td>`:''}
+    </tr>`;
+  }).join('');
+  document.getElementById('membersContent').innerHTML=`
+    <div class="alert a-info">👥 يُعرض هنا الأعضاء المتصلون في هذه الجلسة فقط</div>
+    <div class="tbl-wrap">
+      <div class="tbl-head"><h3>المتصلون حالياً</h3><span class="badge">${online.length} عضو</span></div>
+      <table><thead><tr><th>الاسم</th><th>الرتبة</th><th>الحالة</th><th>وقت الدخول</th>${RANKS[curUser.rank].level>=3?'<th>إجراء</th>':''}</tr></thead>
+      <tbody>${rows||`<tr><td colspan="5" style="text-align:center;color:var(--muted);padding:20px;">لا يوجد أعضاء متصلون</td></tr>`}</tbody></table>
+    </div>`;
+}
+
+/* SECURITY */
+function setupSecurity(lvl){
+  const sc=document.getElementById('secContent');
+  if(lvl<3){sc.innerHTML=`<div class="locked-pg"><div class="lk">🔒</div><h3>وصول محظور</h3><p>هذا القسم للنواب والقائد فقط</p></div>`;return;}
+  sc.innerHTML=`
+    <div class="alert a-ok">✅ لا توجد تهديدات أمنية نشطة حالياً</div>
+    <div class="tbl-wrap"><div class="tbl-head"><h3>🔎 تقارير أمنية</h3><span class="badge">سري</span></div>
+      <div style="padding:16px 20px 10px;">
+        <div class="rpt-card"><div class="rpt-meta"><span class="rpt-id">SEC-#0021</span><span class="rpt-date">أمس</span></div>
+          <div class="rpt-title">رصد نشاط مشبوه — المنطقة الشمالية</div>
+          <div class="rpt-desc">تم رصد تجمع غير مرخص، جارٍ المتابعة.</div>
+          <div class="rpt-foot"><span class="pill pill-c" style="background:rgba(200,168,75,.13);">🔍 قيد التحقيق</span></div>
+        </div>
+      </div>
+    </div>
+    ${lvl>=4?`<button class="btn btn-r" style="margin-top:12px;" onclick="toast('تم إصدار أمر الأمن الطارئ 🚨')">🚨 إصدار أمر أمن طارئ</button>`:''}
+  `;
+}
+
+/* PROMOTIONS - full online system */
+function setupPromos(lvl){
+  const pc=document.getElementById('promosContent');
+  if(lvl<3){pc.innerHTML=`<div class="locked-pg"><div class="lk">🔒</div><h3>وصول محظور</h3><p>اقتراح الترقيات للنواب والقائد فقط</p></div>`;return;}
+  renderPromos(lvl);
+}
+function renderPromos(lvl){
+  lvl=lvl||RANKS[curUser.rank].level;
+  const online=DB.getOnline();
+  const promos=DB.getPromos();
+  const soldiersList=online.filter(u=>RANKS[u.rank].level<=2);
+  const selectOptions=soldiersList.map(u=>`<option value="${u.name}|${u.rank}">${RANKS[u.rank].icon} ${u.name} — ${RANKS[u.rank].name}</option>`).join('');
+  const promoRows=Object.entries(promos).map(([name,p])=>{
+    const R=RANKS[p.toRank]||RANKS[p.rank];
+    return `<div class="pcard">
+      <div class="pcard-av" style="background:rgba(200,168,75,.1);">${R.icon}</div>
+      <div class="pcard-info"><div class="pcard-name">${name}</div>
+        <div class="pcard-rank">${RANKS[p.fromRank]?.name||'—'} ← <span style="color:${R.color};font-weight:700;">${R.name}</span></div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px;">🕐 ${p.time} — بواسطة: ${p.by}</div>
+      </div>
+      <span class="pill pill-c" style="background:rgba(109,200,152,.13);color:var(--rank-o);">✅ تمت</span>
+    </div>`;
+  }).join('');
+  document.getElementById('promosContent').innerHTML=`
+    ${soldiersList.length===0?'<div class="alert a-info">ℹ️ لا يوجد أعضاء متصلون يمكن ترقيتهم حالياً</div>':''}
+    ${soldiersList.length>0?`
+    <div class="tbl-wrap" style="padding:22px;margin-bottom:18px;">
+      <h3 style="font-size:14px;margin-bottom:16px;color:var(--gold);">🎖️ ترقية عضو متصل</h3>
+      <div class="fg"><label class="flbl">اختر العضو المراد ترقيته</label>
+        <select class="fsel" id="promoTarget">${selectOptions}</select>
+      </div>
+      <div class="fg"><label class="flbl">الترقية إلى</label>
+        <select class="fsel" id="promoTo">
+          <option value="O">🔰 ضابط</option>
+          <option value="D">⭐ نائب قائد</option>
+          ${lvl>=4?'<option value="C">👑 قائد الشرطة</option>':''}
+        </select>
+      </div>
+      <div class="fg"><label class="flbl">سبب الترقية</label>
+        <textarea class="finp" rows="3" id="promoReason" placeholder="أذكر إنجازاته وسبب الترقية..."></textarea>
+      </div>
+      <button class="btn btn-g" onclick="doPromo()">✅ تأكيد الترقية</button>
+    </div>`:''}
+    <h3 style="font-size:14px;margin-bottom:12px;">سجل الترقيات</h3>
+    ${promoRows||'<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px;">لا توجد ترقيات مسجّلة بعد</div>'}
+  `;
+}
+function doPromo(){
+  const target=document.getElementById('promoTarget').value;
+  if(!target){toast('⚠️ اختر عضواً');return;}
+  const [name,fromRank]=target.split('|');
+  const toRank=document.getElementById('promoTo').value;
+  const reason=document.getElementById('promoReason').value.trim();
+  if(!reason){toast('⚠️ أدخل سبب الترقية');return;}
+  const promos=DB.getPromos();
+  const now=new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'});
+  promos[name]={fromRank,toRank,reason,by:curUser.name,time:now};
+  DB.setPromos(promos);
+  // Update online rank
+  const online=DB.getOnline();
+  const idx=online.findIndex(u=>u.name===name);
+  if(idx>=0)online[idx].rank=toRank;
+  DB.setOnline(online);
+  toast(`🎖️ تمت ترقية ${name} إلى ${RANKS[toRank].name}!`);
+  renderPromos();setupDashStats();renderOnline();
+}
+
+/* MEETING */
+function setupMeeting(lvl){
+  const mc=document.getElementById('meetContent');
+  if(lvl<3){mc.innerHTML=`<div class="locked-pg"><div class="lk">🔒</div><h3>وصول محظور</h3><p>جدولة الاجتماعات للنواب والقائد فقط</p></div>`;return;}
+  mc.innerHTML=`
+    <div class="alert a-warn">📅 اجتماع القيادة القادم — الجمعة الساعة 9 مساءً</div>
+    <div class="tbl-wrap" style="padding:22px;">
+      <div class="fg"><label class="flbl">عنوان الاجتماع</label><input class="finp" id="mtTitle" placeholder="موضوع الاجتماع"></div>
+      <div class="fgrid2">
+        <div class="fg"><label class="flbl">التاريخ</label><input class="finp" type="date" id="mtDate"></div>
+        <div class="fg"><label class="flbl">الوقت</label><input class="finp" type="time" id="mtTime"></div>
+      </div>
+      <div class="fg"><label class="flbl">ملاحظات</label><textarea class="finp" rows="3" id="mtNote" placeholder="أجندة الاجتماع..."></textarea></div>
+      <button class="btn btn-g" onclick="scheduleMeeting()">🎙️ جدولة الاجتماع</button>
+    </div>
+  `;
+}
+function scheduleMeeting(){
+  const t=document.getElementById('mtTitle').value.trim();
+  if(!t){toast('⚠️ أدخل عنوان الاجتماع');return;}
+  toast('✅ تم جدولة الاجتماع وإشعار الأعضاء 🎙️');
+}
+
+/* REPORTS */
+function submitReport(){
+  const name=document.getElementById('rptName').value.trim();
+  const type=document.getElementById('rptType').value;
+  const desc=document.getElementById('rptDesc').value.trim();
+  const loc=document.getElementById('rptLoc').value.trim();
+  const sev=document.getElementById('rptSev').value;
+  if(!name||!type||!desc){toast('⚠️ أكمل الحقول المطلوبة');return;}
+  const reports=DB.getReports();
+  const id='RPT-#'+String(reports.length+1).padStart(4,'0');
+  const now=new Date().toLocaleString('ar-SA');
+  reports.push({id,name,type,desc,loc,sev,time:now});
+  DB.setReports(reports);
+  toast('📤 تم رفع القضية بنجاح '+id);
+  document.getElementById('rptName').value='';document.getElementById('rptDesc').value='';document.getElementById('rptLoc').value='';
+  renderReports();setupDashStats();
+}
+function renderReports(){
+  const reports=DB.getReports();
+  const sevColor={'طارئ 🚨':'#e74c3c','عالي':'#f39c12','متوسط':'#f0d070','عادي':'#6dc898'};
+  document.getElementById('rptList').innerHTML=reports.slice().reverse().map(r=>`
+    <div class="rpt-card">
+      <div class="rpt-meta"><span class="rpt-id">${r.id}</span><span class="rpt-date">${r.time}</span></div>
+      <div class="rpt-title">${r.type}</div>
+      <div class="rpt-desc">${r.desc}${r.loc?` — 📍 ${r.loc}`:''}</div>
+      <div class="rpt-foot">
+        <span class="pill" style="background:rgba(200,168,75,.1);color:${sevColor[r.sev]||'#aaa'};">⚡ ${r.sev}</span>
+        <span style="font-size:11px;color:var(--muted);">بواسطة: ${r.name}</span>
+      </div>
+    </div>`).join('')||'<div style="text-align:center;padding:24px;color:var(--muted);font-size:13px;">لا توجد قضايا مرفوعة بعد</div>';
+}
+
+/* LOGOUT */
+function doLogout(){
+  showModal('تسجيل الخروج','هل أنت متأكد أنك تريد الخروج؟ سيتم إزالتك من قائمة المتصلين.',
+    [{txt:'خروج',cls:'btn-r',fn:()=>{
+      const online=DB.getOnline().filter(u=>u.name!==curUser.name);
+      DB.setOnline(online);
+      curUser=null;selRank=null;pin='';
+      document.getElementById('app').classList.remove('show');
+      document.getElementById('loginScreen').style.display='flex';
+      document.getElementById('s2').classList.remove('show');
+      document.getElementById('s1').style.display='block';
+      document.getElementById('nameInp').value='';
+      updateDots();closeModal();
+    }},
+    {txt:'إلغاء',cls:'btn-ghost',fn:closeModal}
+  ]);
+}
+
+/* MODAL */
+function showModal(title,body,btns){
+  document.getElementById('mTitle').textContent=title;
+  document.getElementById('mBody').textContent=body;
+  document.getElementById('mBtns').innerHTML=btns.map((b,i)=>`<button class="btn ${b.cls}" id="mb${i}">${b.txt}</button>`).join('');
+  btns.forEach((b,i)=>document.getElementById('mb'+i).onclick=b.fn);
+  document.getElementById('modal').style.display='flex';
+}
+function closeModal(){document.getElementById('modal').style.display='none';}
+
+/* TOAST */
+function toast(msg){
+  const t=document.createElement('div');t.className='toast';t.textContent=msg;
+  document.body.appendChild(t);setTimeout(()=>t.remove(),3100);
+}
+
+// Keyboard support for PIN
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('s2').classList.contains('show'))return;
+  if(e.key>='0'&&e.key<='9')kp(e.key);
+  if(e.key==='Backspace')kdel();
+});
+
+// Update time every second for wTime
+</script>
+</body>
+</html>
